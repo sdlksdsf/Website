@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservations — Tribal Restaurant (owner)</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: var(--paper-2); }
+
+    /* ----- PIN gate ----- */
+    .gate {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .gate-card {
+      width: min(400px, 100%);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: clamp(28px, 6vw, 44px);
+      text-align: center;
+    }
+    .gate-card img { width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; }
+    .gate-card h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variation-settings: "SOFT" 40, "WONK" 1;
+      font-size: 30px;
+      margin-bottom: 6px;
+    }
+    .gate-card .sub { color: var(--ink-3); font-size: 14.5px; margin-bottom: 26px; }
+    .pin-input {
+      font-family: var(--font-body);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.45em;
+      text-align: center;
+      text-indent: 0.45em;
+      width: 220px;
+      max-width: 100%;
+      padding: 14px 10px;
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--paper-2);
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .pin-input:focus { outline: none; border-color: var(--ember); box-shadow: 0 0 0 3px rgba(217, 84, 31, 0.18); }
+    .gate-err {
+      display: none;
+      color: #b71c1c;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .gate-err.show { display: block; }
+    .gate-card .btn { width: 100%; }
+    .gate-hint { font-size: 12px; color: var(--ink-3); margin-top: 18px; }
+
+    /* ----- Dashboard ----- */
+    .dash { display: none; }
+    .dash.show { display: block; }
+
+    .dash-top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 239, 221, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    .dash-top-inner {
+      width: min(900px, 100% - 40px);
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .dash-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .dash-brand img { width: 36px; height: 36px; border-radius: 50%; }
+    .dash-brand b {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.03em;
+      display: block;
+      line-height: 1.1;
+    }
+    .dash-brand span { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ember-dark); }
+    .dash-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--ink); color: var(--paper); }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
+
+    .dash-body { width: min(900px, 100% - 40px); margin: 0 auto; padding: 26px 0 80px; }
+
+    .dash-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .dash-title-row h1 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-variation-settings: "SOFT" 40, "WONK" 1;
+      font-size: clamp(28px, 5vw, 38px);
+    }
+    .updated { font-size: 12.5px; color: var(--ink-3); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat b {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.1;
+      color: var(--ember-dark);
+    }
+    .stat span { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+    .stat.hot b { color: var(--ember); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab {
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    .tab.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .tab .cnt { opacity: 0.65; font-weight: 500; }
+
+    .list { display: flex; flex-direction: column; gap: 14px; }
+
+    .res {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: 62px 1fr auto;
+      gap: 16px;
+      align-items: start;
+      border-left: 4px solid transparent;
+    }
+    .res.is-new { border-left-color: var(--ember); }
+    .res.is-cancelled { opacity: 0.6; }
+
+    .date-chip {
+      background: var(--ink);
+      color: var(--paper);
+      border-radius: var(--radius);
+      text-align: center;
+      padding: 8px 4px;
+      line-height: 1.15;
+    }
+    .date-chip b { display: block; font-size: 22px; font-weight: 700; }
+    .date-chip span { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
+    .date-chip em { display: block; font-style: normal; font-size: 10px; opacity: 0.65; margin-top: 2px; }
+
+    .res-main { min-width: 0; }
+    .res-line1 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+    .res-time { font-weight: 700; font-size: 15.5px; }
+    .res-name { font-family: var(--font-display); font-weight: 700; font-size: 19px; }
+    .res-guests { font-size: 13px; color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--line); padding: 2px 9px; border-radius: 999px; }
+    .res-phone { display: inline-block; margin-top: 6px; font-size: 15px; color: var(--ember-dark); font-weight: 600; text-decoration: none; }
+    .res-phone:hover { text-decoration: underline; }
+    .res-notes { margin-top: 6px; font-size: 13.5px; color: var(--ink-3); line-height: 1.5; }
+    .res-notes b { color: var(--ink-2); font-weight: 600; }
+    .res-ago { margin-top: 6px; font-size: 11.5px; color: var(--ink-3); }
+
+    .res-side { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+
+    .status {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1.5px solid currentColor;
+      white-space: nowrap;
+    }
+    .status.new { color: var(--ember-dark); background: rgba(217, 84, 31, 0.1); }
+    .status.confirmed { color: #2e7d32; background: rgba(46, 125, 50, 0.1); }
+    .status.completed { color: var(--ink-3); background: rgba(38, 32, 26, 0.06); }
+    .status.cancelled { color: #c62828; background: rgba(198, 40, 40, 0.08); }
+
+    .res-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .mini-btn {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { background: var(--ink); color: var(--paper); }
+    .mini-btn.primary { background: var(--ember); border-color: var(--ember); color: #fff5ea; }
+    .mini-btn.primary:hover { background: var(--ember-dark); border-color: var(--ember-dark); }
+    .mini-btn.danger { border-color: rgba(198, 40, 40, 0.5); color: #c62828; }
+    .mini-btn.danger:hover { background: #c62828; border-color: #c62828; color: #fff; }
+
+    .empty {
+      text-align: center;
+      padding: 54px 20px;
+      background: var(--paper);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--ink-3);
+    }
+    .empty b { display: block; font-family: var(--font-display); font-size: 21px; color: var(--ink-2); margin-bottom: 6px; }
+
+    .load-err {
+      display: none;
+      background: rgba(198, 40, 40, 0.08);
+      border: 1px solid rgba(198, 40, 40, 0.4);
+      color: #b71c1c;
+      font-size: 14.5px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+    }
+    .load-err.show { display: block; }
+
+    .csv-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: transparent;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 16px;
+      transition: 0.15s ease;
+    }
+    .csv-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .res { grid-template-columns: 54px 1fr; }
+      .res-side { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+      .stats { gap: 8px; }
+      .stat { padding: 12px 8px; }
+      .stat b { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN gate -->
+  <div class="gate" id="gate">
+    <div class="gate-card">
+      <img src="assets/favicon.png" alt="">
+      <h1>Reservations</h1>
+      <p class="sub">Tribal Restaurant · owner access</p>
+      <form id="gateForm" autocomplete="off">
+        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="•••••" aria-label="PIN">
+        <p class="gate-err" id="gateErr">Wrong PIN — try again.</p>
+        <button class="btn btn-ember" type="submit">Open dashboard</button>
+      </form>
+      <p class="gate-hint">Bookings made on the website appear here instantly.</p>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dash" id="dash">
+    <div class="dash-top">
+      <div class="dash-top-inner">
+        <a class="dash-brand" href="index.html">
+          <img src="assets/favicon.png" alt="">
+          <div><b>TRIBAL</b><span>Reservations</span></div>
+        </a>
+        <div class="dash-actions">
+          <button class="icon-btn" id="refreshBtn" title="Refresh" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+          <button class="icon-btn" id="lockBtn" title="Lock" aria-label="Lock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-body">
+      <div class="dash-title-row">
+        <h1>Table requests</h1>
+        <button class="csv-btn" id="csvBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          Export CSV
+        </button>
+      </div>
+
+      <div class="stats">
+        <div class="stat hot"><b id="statToday">0</b><span>Today</span></div>
+        <div class="stat"><b id="statUpcoming">0</b><span>Upcoming</span></div>
+        <div class="stat"><b id="statNew">0</b><span>New requests</span></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-filter="today">Today <span class="cnt" id="cntToday"></span></button>
+        <button class="tab" data-filter="upcoming">Upcoming <span class="cnt" id="cntUpcoming"></span></button>
+        <button class="tab" data-filter="all">All <span class="cnt" id="cntAll"></span></button>
+      </div>
+
+      <div class="load-err" id="loadErr"></div>
+      <div class="list" id="list"></div>
+      <p class="updated" id="updated" style="text-align:center;margin-top:22px"></p>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="owner.js"></script>
+</body>
+</html>

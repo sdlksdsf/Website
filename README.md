@@ -17,6 +17,17 @@ Karachi (Balochi / tribal cuisine, est. 2023).
 python3 -m http.server 8080
 ```
 
+## Owner dashboard
+
+`owner.html` is the reservations dashboard for the restaurant owner (not linked
+from the public site). It reads bookings through the Postgres functions
+`reservations_view(p)` / `reservations_set_status(id, status, p)` — both
+`SECURITY DEFINER` and PIN-gated. **Owner PIN: `73500`** (also embedded in
+`owner.js`; change it in both the SQL functions and `owner.js` if needed).
+
+Features: today/upcoming/all filters, confirm / mark done / cancel actions,
+click-to-call guest phone, CSV export, 60-second auto-refresh.
+
 ## Configuration
 
 `config.js` holds the Supabase URL / publishable key and phone number.
