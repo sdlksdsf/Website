@@ -1,2 +1,5 @@
 # Scratch image research — not part of the site
 image-search/
+
+# Built handover package
+*.zip

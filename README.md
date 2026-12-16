@@ -22,8 +22,9 @@ python3 -m http.server 8080
 `owner.html` is the reservations dashboard for the restaurant owner (not linked
 from the public site). It reads bookings through the Postgres functions
 `reservations_view(p)` / `reservations_set_status(id, status, p)` — both
-`SECURITY DEFINER` and PIN-gated. **Owner PIN: `73500`** (also embedded in
-`owner.js`; change it in both the SQL functions and `owner.js` if needed).
+`SECURITY DEFINER` and PIN-gated. The PIN lives only in the SQL functions
+(never in client JavaScript) — it is set during database setup and provided
+to the owner separately.
 
 Features: today/upcoming/all filters, confirm / mark done / cancel actions,
 click-to-call guest phone, CSV export, 60-second auto-refresh.
