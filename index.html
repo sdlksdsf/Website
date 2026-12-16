@@ -61,6 +61,7 @@
         <a href="#gallery">Gallery</a>
         <a href="#reviews">Reviews</a>
         <a href="#visit">Visit</a>
+        <a href="#reserve">Reserve</a>
       </nav>
 
       <div class="header-actions">
@@ -773,7 +774,13 @@
         </div>
       </div>
 
-      <div class="map-frame reveal reveal-d1">
+      <div class="map-frame reveal reveal-d1" id="mapFrame">
+        <button class="map-veil" id="mapVeil" type="button" aria-label="Enable map interaction">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Tap to explore the map
+          </span>
+        </button>
         <iframe
           src="https://maps.google.com/maps?q=24.8463931%2C67.0406878&z=16&hl=en&output=embed"
           title="Map showing Tribal Restaurant, Askari 2, Karachi"

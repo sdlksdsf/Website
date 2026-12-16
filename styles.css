@@ -51,6 +51,7 @@ a { color: inherit; }
 button { font-family: inherit; cursor: pointer; }
 
 ::selection { background: var(--ember); color: var(--paper); }
+a, button { -webkit-tap-highlight-color: rgba(217, 84, 31, 0.28); }
 
 .container {
   width: min(var(--container), 100% - var(--gutter) * 2);
@@ -236,6 +237,7 @@ button { font-family: inherit; cursor: pointer; }
 .nav-open .nav-toggle span { background: transparent; }
 .nav-open .nav-toggle span::before { transform: translate(-50%, -50%) rotate(45deg); }
 .nav-open .nav-toggle span::after { transform: translate(-50%, -50%) rotate(-45deg); }
+body.nav-open { overflow: hidden; }
 
 /* ============================================================
    Hero
@@ -273,7 +275,7 @@ button { font-family: inherit; cursor: pointer; }
   font-family: var(--font-display);
   font-weight: 800;
   font-variation-settings: "SOFT" 20, "WONK" 1;
-  font-size: clamp(52px, 8.5vw, 104px);
+  font-size: clamp(44px, 7.5vw, 96px);
   line-height: 0.94;
   letter-spacing: -0.025em;
   margin: 20px 0 10px;
@@ -707,6 +709,9 @@ button { font-family: inherit; cursor: pointer; }
   transition: 0.3s ease;
 }
 .gallery-grid figure:hover figcaption { transform: none; opacity: 1; }
+@media (hover: none) {
+  .gallery-grid figcaption { opacity: 1; transform: none; padding-top: 34px; }
+}
 
 /* Lightbox */
 .lightbox {
@@ -965,6 +970,26 @@ button { font-family: inherit; cursor: pointer; }
   position: relative;
   background: var(--paper-3);
 }
+.map-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border: 0;
+  background: rgba(236, 220, 191, 0.94);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+.map-veil span { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.map-veil svg { width: 30px; height: 30px; color: var(--ember); }
+.map-frame.map-live .map-veil { opacity: 0; pointer-events: none; }
 .map-frame iframe {
   position: absolute;
   inset: 0;
@@ -972,7 +997,9 @@ button { font-family: inherit; cursor: pointer; }
   height: 100%;
   border: 0;
   filter: saturate(0.92);
+  pointer-events: none;
 }
+.map-frame.map-live iframe { pointer-events: auto; }
 
 /* ============================================================
    Reserve
@@ -1247,6 +1274,7 @@ button { font-family: inherit; cursor: pointer; }
   .hero-grid { grid-template-columns: 1fr; }
   .hero-art { order: -1; }
   .hero-art .art-main { transform: none; }
+  .hero-art .art-main img { aspect-ratio: 16 / 9; }
   .story-grid { grid-template-columns: 1fr; }
   .menu-grid { grid-template-columns: 1fr; gap: 40px; }
   .visit-grid { grid-template-columns: 1fr; }
@@ -1269,10 +1297,21 @@ button { font-family: inherit; cursor: pointer; }
   .review-cols { columns: 1; }
   .gallery-grid { columns: 1; }
   .form-row { grid-template-columns: 1fr; gap: 0; }
+  .form-foot { flex-direction: column; align-items: stretch; }
+  .form-foot .btn { width: 100%; }
+  .form-foot .fineprint { max-width: none; }
   .facts { grid-template-columns: repeat(3, 1fr); }
   .facts b { font-size: 20px; }
   .footer-grid { grid-template-columns: 1fr; gap: 30px; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
   .menu-top { flex-direction: column; align-items: flex-start; }
   .reviews-head-row { flex-direction: column; align-items: flex-start; }
+}
+
+/* Very small phones (<=480px) */
+@media (max-width: 480px) {
+  .mi { align-items: flex-start; gap: 6px 12px; }
+  .mi-dots { display: none; }
+  .hero h1 em { font-size: 22px; }
+  .gallery-grid figcaption { opacity: 1; transform: none; }
 }

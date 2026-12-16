@@ -28,6 +28,29 @@
     }
   });
 
+  function closeNav() {
+    mainNav.classList.remove("open");
+    document.body.classList.remove("nav-open");
+    navToggle.setAttribute("aria-expanded", "false");
+  }
+  document.addEventListener("click", function (e) {
+    if (!mainNav.classList.contains("open")) return;
+    if (!mainNav.contains(e.target) && !navToggle.contains(e.target)) closeNav();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && mainNav.classList.contains("open")) closeNav();
+  });
+  window.addEventListener("resize", function () {
+    if (window.innerWidth > 1080 && mainNav.classList.contains("open")) closeNav();
+  });
+
+  /* ---------- Map: tap to enable interaction (stops scroll-trapping) ---------- */
+  var mapFrame = document.getElementById("mapFrame");
+  var mapVeil = document.getElementById("mapVeil");
+  if (mapVeil && mapFrame) {
+    mapVeil.addEventListener("click", function () { mapFrame.classList.add("map-live"); });
+  }
+
   /* ---------- Scroll reveal ---------- */
   var revealEls = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
